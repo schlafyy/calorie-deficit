@@ -1,0 +1,106 @@
+// Pure calculations, shared by app.js and test.mjs.
+
+export const ACTIVITY = { sedentary: 1.2, light: 1.375, moderate: 1.55, active: 1.725 };
+const KCAL_PER_KG_FAT = 7700;
+const FLOOR = { male: 1500, female: 1200 }; // never suggest eating below this
+
+// Mifflin-St Jeor maintenance, minus the deficit a weekly loss in kg needs.
+// `measured` (from measuredMaintenance) replaces the formula, held within 20% of it:
+// a few unlogged meals must not be able to drag the budget far.
+export function target({ sex, age, heightCm, weightKg, activity, lossPerWeekKg }, measured = null) {
+  const bmr = 10 * weightKg + 6.25 * heightCm - 5 * age + (sex === 'male' ? 5 : -161);
+  const formula = Math.round(bmr * ACTIVITY[activity]);
+  const maintenance = measured == null ? formula : Math.round(Math.min(formula * 1.2, Math.max(formula * 0.8, measured)));
+  const wanted = Math.round(maintenance - (lossPerWeekKg * KCAL_PER_KG_FAT) / 7);
+  const kcal = Math.max(wanted, FLOOR[sex]);
+  const protein = Math.round(1.8 * weightKg);
+  const fat = Math.round((kcal * 0.25) / 9);
+  const carbs = Math.max(0, Math.round((kcal - protein * 4 - fat * 9) / 4));
+  return { maintenance, formula, kcal, deficit: maintenance - kcal, floored: kcal > wanted, protein, carbs, fat };
+}
+
+// Open Food Facts product -> values per 100 g, or null when it has no energy value.
+export function per100(product) {
+  const n = product?.nutriments ?? {};
+  const kcal = n['energy-kcal_100g'] ?? (n.energy_100g != null ? n.energy_100g / 4.184 : null);
+  if (kcal == null || !isFinite(kcal)) return null;
+  // brands is "A,B" from the product API and ["xx:a"] from the search API
+  const brand = String([].concat(product.brands ?? [])[0] ?? '').split(',')[0].replace(/^\w\w:/, '').trim();
+  const name = product.product_name || 'Unnamed product';
+  return {
+    code: product.code ? String(product.code) : '',
+    name: brand && !name.toLowerCase().includes(brand.toLowerCase()) ? `${name}, ${brand}` : name,
+    kcal: Math.round(kcal * 10) / 10,
+    protein: +n.proteins_100g || 0,
+    carbs: +n.carbohydrates_100g || 0,
+    fat: +n.fat_100g || 0,
+    serving: +product.serving_quantity || 0, // grams, 0 when the database has none
+    pack: +product.product_quantity || 0,
+  };
+}
+
+export function portion(p, grams) {
+  const f = grams / 100;
+  const r = (x) => Math.round(x * f * 10) / 10;
+  return { kcal: Math.round(p.kcal * f), protein: r(p.protein), carbs: r(p.carbs), fat: r(p.fat) };
+}
+
+export function totals(entries) {
+  const t = { kcal: 0, protein: 0, carbs: 0, fat: 0 };
+  for (const e of entries) for (const k in t) t[k] += e[k] || 0;
+  return t;
+}
+
+// Local calendar day, not UTC: a midnight snack belongs to the day the user is in.
+export function dayKey(d = new Date()) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+// Day keys as day numbers, so dates can be subtracted.
+export const dayNum = (key) => Date.UTC(+key.slice(0, 4), key.slice(5, 7) - 1, +key.slice(8, 10)) / 864e5;
+export const dayOf = (num) => new Date(num * 864e5).toISOString().slice(0, 10);
+
+export function mealAt(hour) {
+  return hour < 11 ? 'breakfast' : hour < 16 ? 'lunch' : hour < 22 ? 'dinner' : 'snack';
+}
+
+// Least-squares slope of weight in kg per day.
+function slope(ws) {
+  const xs = ws.map((w) => dayNum(w.date)), ys = ws.map((w) => w.kg);
+  const mx = xs.reduce((a, b) => a + b) / xs.length, my = ys.reduce((a, b) => a + b) / ys.length;
+  const den = xs.reduce((a, x) => a + (x - mx) ** 2, 0);
+  return den ? xs.reduce((a, x, i) => a + (x - mx) * (ys[i] - my), 0) / den : 0;
+}
+
+// Weigh-ins of the last 28 days -> rate of change and, with a goal, the day it is reached.
+// Null until there are 3 weigh-ins at least a week apart: fewer is noise, not a trend.
+export function trend(weights, goalKg = 0, today = dayKey()) {
+  const ws = weights.filter((w) => dayNum(w.date) > dayNum(today) - 28);
+  if (ws.length < 3 || dayNum(ws.at(-1).date) - dayNum(ws[0].date) < 7) return null;
+  const perDay = slope(ws);
+  const now = smooth(weights).at(-1).kg;
+  const toGo = goalKg ? goalKg - now : 0;
+  // only when moving towards the goal, and not further than a year out
+  const days = toGo && perDay && Math.sign(toGo) === Math.sign(perDay) ? Math.ceil(toGo / perDay) : 0;
+  return { perWeek: perDay * 7, now, reach: days > 0 && days <= 365 ? dayOf(dayNum(today) + days) : null };
+}
+
+// Exponential moving average: daily water swings fade, the direction stays.
+export function smooth(weights, alpha = 0.3) {
+  let avg;
+  return weights.map((w) => ({ date: w.date, kg: (avg = avg == null ? w.kg : avg + alpha * (w.kg - avg)) }));
+}
+
+// What the body actually burns: average intake minus the energy in the weight that changed.
+// Needs 10 logged days and weigh-ins two weeks apart within the last 28 days; today is left out (not finished).
+export function measuredMaintenance(days, weights, today = dayKey()) {
+  const from = dayNum(today) - 28;
+  const ws = weights.filter((w) => dayNum(w.date) >= from);
+  const eaten = Object.entries(days)
+    .filter(([d]) => dayNum(d) >= from && d !== today)
+    .map(([, entries]) => totals(entries).kcal)
+    .filter((kcal) => kcal >= 800); // a day with less was almost certainly not logged in full
+  if (eaten.length < 10 || ws.length < 3 || dayNum(ws.at(-1).date) - dayNum(ws[0].date) < 14) return null;
+  const intake = eaten.reduce((a, b) => a + b) / eaten.length;
+  return { kcal: Math.round(intake - slope(ws) * KCAL_PER_KG_FAT), days: eaten.length };
+}

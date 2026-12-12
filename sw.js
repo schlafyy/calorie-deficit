@@ -1,0 +1,25 @@
+// Offline copy of the app. Network first, so a new version always wins when there is a connection;
+// the cached copy is only used when the network fails.
+const CACHE = 'deficit-1';
+const SHELL = ['./', 'style.css', 'app.js', 'logic.js', 'ro.js', 'manifest.webmanifest',
+  'assets/fonts/archivo-latin.woff2', 'assets/fonts/archivo-latin-ext.woff2', 'assets/icon-180.png'];
+
+self.addEventListener('install', (ev) => {
+  ev.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(SHELL)).then(() => self.skipWaiting()));
+});
+self.addEventListener('activate', (ev) => ev.waitUntil(self.clients.claim()));
+
+self.addEventListener('fetch', (ev) => {
+  const url = new URL(ev.request.url);
+  // Own files, plus the barcode reader from the CDN (so scanning works offline once it has been used online).
+  // Food lookups are not cached here: the app keeps the foods it has seen itself.
+  if (ev.request.method !== 'GET' || !(url.origin === location.origin || url.hostname.endsWith('jsdelivr.net'))) return;
+  ev.respondWith(
+    fetch(ev.request)
+      .then((res) => {
+        if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((cache) => cache.put(ev.request, copy)); }
+        return res;
+      })
+      .catch(() => caches.match(ev.request).then((hit) => hit ?? Response.error())),
+  );
+});

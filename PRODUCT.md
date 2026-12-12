@@ -1,0 +1,45 @@
+# Product
+
+<!-- impeccable:product-schema 1 -->
+
+## Platform
+
+web
+
+## Stack
+
+Static HTML/CSS/JS, no build step, hosted on GitHub Pages and used as an iPhone home-screen web app (user's choice, 2026-12-13).
+
+## Users
+
+The owner and a few friends or family, each on their own phone. No accounts. They are trying to lose weight by eating under their maintenance calories, and they log food at the moment of eating: in the kitchen, at a shop shelf, at a table, one hand holding the package.
+
+## Product Purpose
+
+Tell the user how many calories they have left today while staying in their deficit, and make logging a packaged food as quick as pointing the camera at its barcode. Success: logging a scanned food takes a few seconds, and the number left today is always the first thing visible.
+
+## Operating Context
+
+Opened many times a day for a few seconds each. Packaged food is scanned by barcode and looked up in the Open Food Facts database; food without a barcode is typed in by hand. Body weight is logged every so often.
+
+## Capabilities and Constraints
+
+- Daily calorie target is calculated: sex, age, height, weight, activity level and a weekly loss goal give maintenance calories minus the deficit.
+- Barcode scan with the phone camera, product lookup, amount in grams.
+- Manual food entry (name, calories, optional macros).
+- Protein, carbs and fat per food and per day.
+- Weight log.
+- All data stays on the device (localStorage). No server, no sign-in, no sync.
+- Not in the first version: history of past days, accounts, sharing between phones.
+- It has to make sense to someone who is not the owner.
+
+## Evidence on Hand
+
+Nutrition data comes from Open Food Facts (open database, coverage varies by country and product). No product name or brand assets exist yet.
+
+## Product Principles
+
+- The number left today comes first.
+- Logging must be faster than deciding not to bother.
+- A missing or wrong database entry never blocks logging: the user can always type it.
+- Nothing leaves the phone.

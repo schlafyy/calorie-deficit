@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-12-12T23:23:08.687Z",
+        "reason": "User asked on 2026-12-13 to make the design warmer; the cream ground is that request."
+      }
+    ]
+  }
+}

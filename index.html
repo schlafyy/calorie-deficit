@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Deficit</title>
+<meta name="theme-color" content="#fdf5e6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Deficit">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<link rel="icon" href="assets/icon-180.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!-- data-t marks text that app.js translates; the English text is the key into ro.js -->
+<main>
+  <section id="today" class="panel" aria-labelledby="todayTitle">
+    <h1 id="todayTitle" data-t>Today’s Facts</h1>
+    <div class="sub"><span id="date"></span><span id="budget"></span></div>
+    <div class="left" id="leftRow"><span id="leftLabel"></span><b id="left">–</b></div>
+    <div class="row hd" data-t>% of target</div>
+    <div class="row"><span><b data-t>Eaten</b> <span id="kcalV"></span></span><b id="kcalP"></b></div>
+    <div class="row"><span><b data-t>Protein</b> <span id="proteinV"></span></span><b id="proteinP"></b></div>
+    <div class="row"><span><b data-t>Carbs</b> <span id="carbsV"></span></span><b id="carbsP"></b></div>
+    <div class="row thick"><span><b data-t>Fat</b> <span id="fatV"></span></span><b id="fatP"></b></div>
+    <h2 data-t>Eaten today</h2>
+    <ul id="log"></ul>
+    <p class="empty" id="logEmpty" data-t>Nothing logged yet. Scan a barcode or type a food in.</p>
+    <p class="note" id="todayNote"></p>
+  </section>
+
+  <section id="weight" class="panel" aria-labelledby="weightTitle" hidden>
+    <h1 id="weightTitle" data-t>Weight</h1>
+    <div class="sub"><span id="weightSum"></span></div>
+    <form id="weightForm">
+      <label class="row field"><b data-t>Today’s weight</b><span><input name="kg" type="number" inputmode="decimal" step="0.1" min="35" max="300" required> kg</span></label>
+      <button class="primary" data-t>Log weight</button>
+    </form>
+    <figure id="chart" hidden>
+      <svg id="chartSvg" viewBox="0 0 332 160" role="img"></svg>
+      <figcaption class="note" id="chartTip"></figcaption>
+    </figure>
+    <p class="note" id="trendNote"></p>
+    <h2 data-t>Weigh-ins</h2>
+    <ul id="weightLog"></ul>
+    <p class="empty" id="weightEmpty" data-t>Log your weight to see how it moves. Your calorie target follows the latest weigh-in.</p>
+  </section>
+
+  <section id="target" class="panel" aria-labelledby="targetTitle" hidden>
+    <h1 id="targetTitle" data-t>Target</h1>
+    <div class="sub"><span data-t>Fill this in once. It sets your daily budget.</span></div>
+    <form id="targetForm" novalidate>
+      <label class="row field"><b data-t>Sex</b><select name="sex"><option value="female" data-t>Female</option><option value="male" data-t>Male</option></select></label>
+      <label class="row field"><b data-t>Age</b><span><input name="age" type="number" inputmode="numeric" min="18" max="100" required> <span data-t>years</span></span></label>
+      <label class="row field"><b data-t>Height</b><span><input name="heightCm" type="number" inputmode="decimal" min="120" max="230" required> cm</span></label>
+      <label class="row field"><b data-t>Weight</b><span><input name="weightKg" type="number" inputmode="decimal" step="0.1" min="35" max="300" required> kg</span></label>
+      <label class="row field"><b data-t>Goal weight</b><span><input name="goalKg" type="number" inputmode="decimal" step="0.1" min="35" max="300"> kg</span></label>
+      <label class="row field"><b data-t>Activity</b><select name="activity">
+        <option value="sedentary" data-t>Mostly sitting</option>
+        <option value="light" data-t>Some walking</option>
+        <option value="moderate" data-t>Exercise 3 to 5 days</option>
+        <option value="active" data-t>Hard exercise daily</option>
+      </select></label>
+      <label class="row field thick"><b data-t>Lose per week</b><select name="lossPerWeekKg">
+        <option value="0.25"></option>
+        <option value="0.5" selected></option>
+        <option value="0.75"></option>
+        <option value="1"></option>
+      </select></label>
+    </form>
+    <div id="targetOut" hidden>
+      <div class="left"><span data-t>Daily budget</span><b id="tKcal"></b></div>
+      <div class="row"><b data-t>Maintenance</b><b id="tMaint"></b></div>
+      <div class="row"><b data-t>Daily deficit</b><b id="tDeficit"></b></div>
+      <div class="row"><b data-t>Protein</b><b id="tProtein"></b></div>
+      <div class="row"><b data-t>Carbs</b><b id="tCarbs"></b></div>
+      <div class="row"><b data-t>Fat</b><b id="tFat"></b></div>
+      <p class="note" id="targetNote"></p>
+    </div>
+    <p class="empty status" id="targetEmpty" role="status"></p>
+    <div class="more">
+      <button class="secondary" id="introBtn" type="button" data-t>How it works</button>
+      <button class="secondary langBtn" type="button"></button>
+    </div>
+    <div class="more">
+      <button class="secondary" id="exportBtn" type="button" data-t>Save backup</button>
+      <button class="secondary" id="importBtn" type="button" data-t>Restore backup</button>
+      <input id="importFile" type="file" accept="application/json,.json" hidden>
+    </div>
+    <p class="status" id="backupStatus" role="status"></p>
+    <p class="note" data-t>Everything is kept only on this phone. Save a backup file now and then.</p>
+  </section>
+</main>
+
+<footer>
+  <div class="undo" id="undo" role="status" hidden><span id="undoText"></span><button id="undoBtn" type="button" data-t>Undo</button></div>
+  <div class="act" id="act">
+    <button class="primary" id="scanBtn" data-t>Scan barcode</button>
+    <button class="secondary" id="typeBtn" data-t>Foods</button>
+  </div>
+  <nav>
+    <button data-tab="today" aria-current="page" data-t>Today</button>
+    <button data-tab="weight" data-t>Weight</button>
+    <button data-tab="target" data-t>Target</button>
+  </nav>
+</footer>
+
+<dialog id="add">
+  <div class="panel">
+    <div id="scanView">
+      <h1 data-t>Scan</h1>
+      <div class="sub"><span id="scanSub"></span></div>
+      <div class="finder" id="finder"><video id="video" playsinline muted></video><i></i></div>
+      <p class="status" id="scanStatus" role="status"></p>
+      <form id="codeForm">
+        <label class="row field"><b data-t>Or type the number</b><input name="code" inputmode="numeric" autocomplete="off" pattern="\d{8,14}" required></label>
+        <button class="secondary" data-t>Look up number</button>
+      </form>
+    </div>
+    <div id="findView" hidden>
+      <h1 data-t>Foods</h1>
+      <div class="sub"><span data-t>Tap a food to add it again.</span></div>
+      <form id="findForm">
+        <label class="stack"><b data-t>Search</b><input name="q" type="search" autocomplete="off" enterkeyhint="search" maxlength="60"></label>
+      </form>
+      <ul id="foodList"></ul>
+      <p class="empty" id="foodEmpty"></p>
+      <h2 id="onlineTitle" hidden data-t>From Open Food Facts</h2>
+      <ul id="onlineList"></ul>
+      <p class="status" id="findStatus" role="status"></p>
+      <button class="secondary" id="onlineBtn" type="button" data-t>Search Open Food Facts</button>
+      <button class="primary" id="newBtn" type="button" data-t>New food by hand</button>
+    </div>
+    <form id="foodForm" hidden>
+      <h1 id="formTitle"></h1>
+      <div class="sub"><span id="formSub"></span></div>
+      <p class="status" id="formMsg" role="status"></p>
+      <label class="stack"><b data-t>Name</b><input name="name" autocomplete="off" required maxlength="80"></label>
+      <label class="row field"><b data-t>Meal</b><select name="meal">
+        <option value="breakfast" data-t>Breakfast</option>
+        <option value="lunch" data-t>Lunch</option>
+        <option value="dinner" data-t>Dinner</option>
+        <option value="snack" data-t>Snacks</option>
+      </select></label>
+      <label class="row field"><b data-t>Amount</b><span><input name="grams" type="number" inputmode="decimal" step="any" min="1" max="5000"> g</span></label>
+      <div class="portions" id="portions"></div>
+      <label class="row field"><b data-t>Calories</b><span><input name="kcal" type="number" inputmode="decimal" step="any" min="0" max="10000" required> kcal</span></label>
+      <label class="row field"><b data-t>Protein</b><span><input name="protein" type="number" inputmode="decimal" step="any" min="0" max="1000"> g</span></label>
+      <label class="row field"><b data-t>Carbs</b><span><input name="carbs" type="number" inputmode="decimal" step="any" min="0" max="1000"> g</span></label>
+      <label class="row field"><b data-t>Fat</b><span><input name="fat" type="number" inputmode="decimal" step="any" min="0" max="1000"> g</span></label>
+      <label class="row field thick"><b data-t>Favourite</b><input name="fav" type="checkbox"></label>
+      <button class="primary" id="formSubmit"></button>
+    </form>
+    <button class="secondary" id="cancelBtn" type="button" data-t>Cancel</button>
+  </div>
+</dialog>
+
+<dialog id="intro" aria-labelledby="introTitle">
+  <div class="panel">
+    <h1 id="introTitle" data-t>How it works</h1>
+    <div class="sub"><span data-t>Three steps and you are set.</span></div>
+    <ol class="steps">
+      <li><b>1</b><div><strong data-t>Set your target</strong><p data-t>Enter your height, weight and how fast you want to lose. The app works out how many calories you can eat a day.</p></div></li>
+      <li><b>2</b><div><strong data-t>Scan what you eat</strong><p data-t>Tap Scan barcode and point the camera at the package, then set how many grams you ate. No barcode? Tap Foods.</p></div></li>
+      <li><b>3</b><div><strong data-t>Watch the big number</strong><p data-t>It is what you can still eat today. Tap a food in the list to change its amount, and log your weight now and then.</p></div></li>
+    </ol>
+    <button class="primary" id="introGo" type="button" data-t>Start</button>
+    <button class="secondary langBtn" type="button"></button>
+  </div>
+</dialog>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>

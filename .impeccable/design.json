@@ -1,0 +1,163 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-13T00:00:00Z",
+  "title": "Design System: Deficit",
+  "extensions": {
+    "colorMeta": {
+      "ink": { "role": "primary", "displayName": "Label Ink", "canonical": "#201812", "tonalRamp": ["#111111", "#2b2b2b", "#474747", "#636363", "#868686", "#ababab", "#d1d1d1", "#f1f1f1"] },
+      "over": { "role": "secondary", "displayName": "Over Red", "canonical": "#b5301a", "tonalRamp": ["#3a0b07", "#6b140d", "#9c1d14", "#b5301a", "#dc5a50", "#e99089", "#f4c4c0", "#fceceb"] },
+      "mark": { "role": "tertiary", "displayName": "Highlighter Yellow", "canonical": "#f5b324", "tonalRamp": ["#2e2500", "#5c4a00", "#8f7300", "#c29b00", "#f5b324", "#f7d64d", "#fbe899", "#fef7dc"] },
+      "paper": { "role": "neutral", "displayName": "Paper", "canonical": "#fdf5e6", "tonalRamp": ["#262626", "#4d4d4d", "#737373", "#999999", "#bfbfbf", "#d9d9d9", "#f2f2f2", "#ffffff"] },
+      "soft": { "role": "neutral", "displayName": "Soft Grey", "canonical": "#5d5043", "tonalRamp": ["#1f1f1f", "#3a3a3a", "#555555", "#727272", "#909090", "#b0b0b0", "#d2d2d2", "#f0f0f0"] }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "The single hero figure per screen: calories left on Today, daily budget on Target." },
+      "headline": { "displayName": "Headline", "purpose": "The panel title, one per screen." },
+      "title": { "displayName": "Title", "purpose": "The two-line label beside the hero figure." },
+      "heading": { "displayName": "Heading", "purpose": "Section headings inside a panel and button text." },
+      "body": { "displayName": "Body", "purpose": "Sub-lines, values after a row name, food names, empty states." },
+      "value": { "displayName": "Value", "purpose": "Row names, right-column numbers, input text, tab labels." },
+      "small": { "displayName": "Small", "purpose": "Notes in Soft Grey at 400; the number-column header at 800." }
+    },
+    "shadows": [],
+    "borders": [
+      { "name": "hair", "value": "1px solid #201812", "purpose": "Between rows." },
+      { "name": "input", "value": "2px solid #201812", "purpose": "Around inputs and selects." },
+      { "name": "frame", "value": "3px solid #201812", "purpose": "Panel frame, section heading underline, buttons, tab bar top edge, viewfinder." },
+      { "name": "hero", "value": "6px solid #201812", "purpose": "Under the hero figure." },
+      { "name": "bar", "value": "12px solid #201812", "purpose": "Closes a group." }
+    ],
+    "focus": [
+      { "name": "default", "value": "outline: 3px solid #201812; outline-offset: 2px", "purpose": "Every focusable element on keyboard focus." },
+      { "name": "on-primary", "value": "outline: 3px solid #f5b324; outline-offset: -8px", "purpose": "Inside the black primary button." },
+      { "name": "tab", "value": "outline: 3px solid #201812; outline-offset: -3px", "purpose": "Tab buttons." },
+      { "name": "field", "value": "outline: 0; background-color: #f5b324", "purpose": "Inputs and selects fill yellow on focus; the 2px border stays." }
+    ],
+    "motion": [
+      { "name": "dialog-rise", "value": "0.28s cubic-bezier(0.16, 1, 0.3, 1), from translateY(24px) opacity 0", "purpose": "The add dialog entering." },
+      { "name": "scan-sweep", "value": "1.6s ease-in-out infinite alternate, translateY(-60px) to translateY(60px)", "purpose": "The yellow scan line in the viewfinder." },
+      { "name": "hero-count", "value": "450ms, 1 - (1 - t)^4, requestAnimationFrame", "purpose": "The hero figure counting to its new value after a food is logged or removed." },
+      { "name": "reduced-motion", "value": "all three off", "purpose": "prefers-reduced-motion: reduce." }
+    ],
+    "breakpoints": []
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one main action of a view: scan, log, add.",
+      "html": "<button class=\"ds-primary\">Scan barcode</button>",
+      "css": ".ds-primary { font: 900 18px/1.3 Archivo, Helvetica, Arial, sans-serif; height: 54px; padding: 0 16px; width: 100%; border: 3px solid #201812; border-radius: 0; background: #201812; color: #fdf5e6; cursor: pointer; } .ds-primary:active { background: #fdf5e6; color: #201812; } .ds-primary:focus-visible { outline: 3px solid #f5b324; outline-offset: -8px; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "The alternative or the way out: type it, look up number, cancel.",
+      "html": "<button class=\"ds-secondary\">Type it</button>",
+      "css": ".ds-secondary { font: 900 18px/1.3 Archivo, Helvetica, Arial, sans-serif; height: 54px; padding: 0 16px; width: 100%; border: 3px solid #201812; border-radius: 0; background: #fdf5e6; color: #201812; cursor: pointer; } .ds-secondary:active { background: #f5b324; } .ds-secondary:focus-visible { outline: 3px solid #201812; outline-offset: 2px; }"
+    },
+    {
+      "name": "Hero Figure",
+      "kind": "custom",
+      "refersTo": "hero-figure",
+      "description": "The one number the screen exists for, with its two-line label; turns red when over budget.",
+      "html": "<div class=\"ds-left\"><span>Calories<br>left</span><b>1,349</b></div><div class=\"ds-left ds-over\"><span>Calories<br>over</span><b>351</b></div>",
+      "css": ".ds-left { display: flex; justify-content: space-between; align-items: flex-end; gap: 8px; padding: 6px 0 10px; border-bottom: 6px solid #201812; color: #201812; font-family: Archivo, Helvetica, Arial, sans-serif; font-variant-numeric: tabular-nums; } .ds-left span { font-weight: 900; font-size: min(26px, calc(15vw - 32.5px)); line-height: 1.05; } .ds-left b { font-weight: 900; font-size: min(76px, calc(50vw - 119px)); line-height: 0.86; letter-spacing: -0.03em; } .ds-left.ds-over { color: #b5301a; border-color: #201812; }"
+    },
+    {
+      "name": "Fact Rows",
+      "kind": "custom",
+      "refersTo": "fact-row",
+      "description": "Lines of the label: name and value at the left, percent of target at the right, closed by a thick bar.",
+      "html": "<div class=\"ds-facts\"><div class=\"ds-row ds-hd\">% of target</div><div class=\"ds-row ds-over-row\"><span><b>Eaten</b> 2,262 kcal</span><b>118%</b></div><div class=\"ds-row\"><span><b>Protein</b> 82 g</span><b>55%</b></div><div class=\"ds-row ds-thick\"><span><b>Fat</b> 99 g</span><b>187%</b></div></div>",
+      "css": ".ds-facts { font: 400 16px/1.3 Archivo, Helvetica, Arial, sans-serif; font-variant-numeric: tabular-nums; color: #201812; } .ds-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 34px; padding: 5px 0; border-bottom: 1px solid #201812; } .ds-row b { font-weight: 800; } .ds-row.ds-hd { justify-content: flex-end; font-weight: 800; font-size: 13px; min-height: 0; } .ds-row.ds-thick { border-bottom: 12px solid #201812; } .ds-over-row > b:last-child { color: #b5301a; }"
+    },
+    {
+      "name": "Field Row",
+      "kind": "input",
+      "refersTo": "field-row",
+      "description": "A form line: the whole row is the label, input and unit at the right, yellow fill on focus.",
+      "html": "<label class=\"ds-field\"><b>Amount</b><span><input class=\"ds-input\" type=\"number\" inputmode=\"decimal\" value=\"30\"> g</span></label>",
+      "css": ".ds-field { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 52px; padding: 5px 0; border-bottom: 1px solid #201812; cursor: pointer; font: 400 16px/1.3 Archivo, Helvetica, Arial, sans-serif; color: #201812; } .ds-field b { font-weight: 800; } .ds-field span { white-space: nowrap; color: #5d5043; } .ds-input { font: inherit; font-weight: 800; font-variant-numeric: tabular-nums; color: #201812; width: 96px; height: 40px; padding: 0 8px; text-align: right; background: #fdf5e6; border: 2px solid #201812; border-radius: 0; -webkit-appearance: none; appearance: none; } .ds-input:focus { outline: 0; background-color: #f5b324; }"
+    },
+    {
+      "name": "Select",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "A choice in a field row, right-aligned with a two-stroke chevron.",
+      "html": "<label class=\"ds-field-s\"><b>Lose per week</b><select class=\"ds-select\"><option>0.25 kg</option><option selected>0.5 kg</option><option>1 kg</option></select></label>",
+      "css": ".ds-field-s { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 52px; padding: 5px 0; border-bottom: 1px solid #201812; cursor: pointer; font: 400 16px/1.3 Archivo, Helvetica, Arial, sans-serif; color: #201812; } .ds-field-s b { font-weight: 800; } .ds-select { font: inherit; font-weight: 800; color: #201812; height: 40px; max-width: 62%; padding: 0 26px 0 8px; text-align: right; text-align-last: right; border: 2px solid #201812; border-radius: 0; -webkit-appearance: none; appearance: none; background: #fdf5e6 url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23111' stroke-width='2'/%3E%3C/svg%3E\") no-repeat right 8px center; } .ds-select:focus { outline: 0; background-color: #f5b324; }"
+    },
+    {
+      "name": "Tabs",
+      "kind": "nav",
+      "refersTo": "tab",
+      "description": "Three equal text tabs under a 3px rule; the current one is a yellow cell.",
+      "html": "<nav class=\"ds-nav\"><button aria-current=\"page\">Today</button><button>Weight</button><button>Target</button></nav>",
+      "css": ".ds-nav { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 3px solid #201812; background: #fdf5e6; } .ds-nav button { font: 800 16px/1.3 Archivo, Helvetica, Arial, sans-serif; height: 52px; background: none; border: 0; border-radius: 0; color: #5d5043; cursor: pointer; } .ds-nav button[aria-current] { color: #201812; background: #f5b324; } .ds-nav button:focus-visible { outline: 3px solid #201812; outline-offset: -3px; }"
+    },
+    {
+      "name": "List Row",
+      "kind": "custom",
+      "refersTo": "list-row",
+      "description": "A logged food: name, grey amount, heavy number, 44px remove button.",
+      "html": "<ul class=\"ds-list\"><li><span class=\"ds-name\">Nutella, Ferrero</span><span class=\"ds-amt\">30 g</span><span class=\"ds-num\">162</span><button aria-label=\"Remove Nutella, Ferrero\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 14 14\" aria-hidden=\"true\"><path d=\"M1 1l12 12M13 1L1 13\" stroke=\"currentColor\" stroke-width=\"2.5\"/></svg></button></li></ul>",
+      "css": ".ds-list { list-style: none; margin: 0; padding: 0; font: 400 16px/1.3 Archivo, Helvetica, Arial, sans-serif; font-variant-numeric: tabular-nums; color: #201812; } .ds-list li { display: flex; align-items: center; gap: 8px; border-bottom: 1px solid #201812; min-height: 44px; } .ds-name { flex: 1; min-width: 0; padding: 6px 0; overflow-wrap: anywhere; } .ds-amt { color: #5d5043; white-space: nowrap; } .ds-num { font-weight: 800; min-width: 52px; text-align: right; white-space: nowrap; } .ds-list button { flex: none; width: 44px; height: 44px; display: grid; place-items: center; background: none; border: 0; border-radius: 0; color: #201812; cursor: pointer; } .ds-list button:active { background: #f5b324; } .ds-list button:focus-visible { outline: 3px solid #201812; outline-offset: 2px; }"
+    },
+    {
+      "name": "Panel",
+      "kind": "card",
+      "refersTo": "panel",
+      "description": "The printed label: 3px frame, heavy title, a line of facts, a 12px bar, a section heading.",
+      "html": "<section class=\"ds-panel\"><h1>Today’s Facts</h1><div class=\"ds-sub\"><span>Sunday 13 December</span><span>Budget 1,911 kcal</span></div><h2>Eaten today</h2></section>",
+      "css": ".ds-panel { border: 3px solid #201812; padding: 6px 10px 12px; background: #fdf5e6; color: #201812; font: 400 16px/1.3 Archivo, Helvetica, Arial, sans-serif; font-variant-numeric: tabular-nums; } .ds-panel h1 { margin: 0; font-weight: 900; font-size: 40px; line-height: 1; letter-spacing: -0.02em; text-wrap: balance; } .ds-panel h2 { margin: 0; font-weight: 900; font-size: 18px; padding: 20px 0 4px; border-bottom: 3px solid #201812; } .ds-sub { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0 6px; border-bottom: 12px solid #201812; }"
+    },
+    {
+      "name": "Viewfinder",
+      "kind": "custom",
+      "refersTo": "panel",
+      "description": "The camera frame while scanning, with the yellow sweep line.",
+      "html": "<div class=\"ds-finder\"><i></i></div>",
+      "css": ".ds-finder { position: relative; aspect-ratio: 4 / 3; background: #201812; border: 3px solid #201812; overflow: hidden; } .ds-finder i { position: absolute; left: 8%; right: 8%; top: 50%; height: 3px; background: #f5b324; animation: ds-sweep 1.6s ease-in-out infinite alternate; } @keyframes ds-sweep { from { transform: translateY(-60px); } to { transform: translateY(60px); } } @media (prefers-reduced-motion: reduce) { .ds-finder i { animation: none; } }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Nutrition Label",
+    "overview": "Every screen is one printed nutrition panel: a white ground, a single black frame, a heavy title, then facts stacked between rules of graded weight. The app looks like the thing the user is already holding and reading, so the day reads the way a package does: one big figure first, then a column of names on the left and numbers on the right.\n\nHierarchy comes from two things only: the weight of the type and the weight of the rule under it. A thick bar closes a group, a hairline separates rows inside it. There are no cards, no shadows, no rounded corners, no rings or progress bars; a percent is printed as a number in the right-hand column.\n\nColour is rationed like a second and third ink on a print job. Black does the work. Red means one thing (over the calorie budget, or an error). Yellow means one thing (this is selected, focused, pressed, or being scanned).",
+    "keyCharacteristics": [
+      "One framed panel per screen, filling the height, nothing outside it but the action bar and tabs.",
+      "Rules of graded weight (1, 3, 6, 12px) carry the grouping.",
+      "Names left, numbers right, tabular figures, heavy weight on the number.",
+      "Square corners everywhere, flat ink, no depth.",
+      "Black, white and grey, plus red and yellow with one job each."
+    ],
+    "rules": [
+      { "name": "The Two Spot Inks Rule", "body": "Red is only \"over budget or failed\". Yellow is only \"selected, focused, pressed or scanning\". Neither is ever decoration, a category colour, or a fill for a group.", "section": "colors" },
+      { "name": "The Calories Only Rule", "body": "Only the calorie budget turns red. A macro over 100 percent of target stays in Label Ink, because going over on protein is not a fault.", "section": "colors" },
+      { "name": "The Two Weights Rule", "body": "A name or a number is 800 or 900; a description is 400. Hierarchy never comes from colour or from a new typeface.", "section": "typography" },
+      { "name": "The Rule Weight Rule", "body": "Depth is line weight: 1px hairline between rows, 2px around an input, 3px for the panel frame, a section heading's underline, buttons, the tab bar's top edge and the viewfinder, 6px under the hero figure, 12px to close a group.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do build every screen as one Panel: Headline, a line of Body text, a 12px bar, then rows.",
+      "Do separate with rules at the five set weights (1, 2, 3, 6, 12px) and close each group with the 12px bar.",
+      "Do put names at the left and numbers at the right, 800 weight, tabular figures.",
+      "Do keep every corner at 0px.",
+      "Do show a share of a target as a printed percent in the number column.",
+      "Do use Highlighter Yellow with Label Ink on top for selected, focused and pressed states.",
+      "Do keep touch targets at 44px or more, and make the whole field row the label.",
+      "Do give any new motion a reduced-motion off switch, as the three existing ones have."
+    ],
+    "donts": [
+      "Don't use rings, gauges or progress bars; the direction refuses \"the green ring on white cards\".",
+      "Don't add cards, shadows, gradients, blur or tinted section backgrounds.",
+      "Don't round a corner, anywhere.",
+      "Don't use Over Red for anything except over the calorie budget and errors, and don't turn a macro red for passing its target.",
+      "Don't use Highlighter Yellow as a decorative fill or put white text on it.",
+      "Don't add a second typeface or a weight between 400 and 800 for emphasis (600 is for status messages only).",
+      "Don't add a second primary button to a view.",
+      "Don't float the dialog over a dimmed screen; it replaces the screen on plain paper."
+    ]
+  }
+}
