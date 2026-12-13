@@ -10,6 +10,8 @@ export default {
   'Eaten': 'Mâncat',
   'Protein': 'Proteine',
   'Carbs': 'Carbohidrați',
+  'of which sugars': 'din care zaharuri',
+  'of which saturates': 'din care acizi grași saturați',
   'Fat': 'Grăsimi',
   'Eaten today': 'Mâncat azi',
   'Nothing logged yet. Scan a barcode or type a food in.': 'Nimic adăugat încă. Scanează un cod de bare sau scrie un aliment.',

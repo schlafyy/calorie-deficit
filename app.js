@@ -6,7 +6,7 @@ const DETECTOR_URL = 'https://cdn.jsdelivr.net/npm/barcode-detector@3.2.6/ponyfi
 const FIELDS = 'code,product_name,brands,nutriments,serving_quantity,product_quantity';
 const FOOD_URL = (code) => `https://world.openfoodfacts.org/api/v2/product/${code}.json?fields=${FIELDS}`;
 const SEARCH_URL = (q) => `https://search.openfoodfacts.org/search?q=${encodeURIComponent(q)}&page_size=15&fields=${FIELDS}`;
-const NUTRIENTS = ['kcal', 'protein', 'carbs', 'fat'];
+const NUTRIENTS = ['kcal', 'protein', 'carbs', 'fat', 'sugar', 'satfat']; // the first four have a daily target
 const MEALS = ['breakfast', 'lunch', 'dinner', 'snack'];
 
 const $ = (id) => document.getElementById(id);
@@ -111,7 +111,7 @@ function renderToday() {
   fit($('leftRow')); // sized for the final number, before it counts there
   if (left != null) countTo($('left'), left);
 
-  for (const k of NUTRIENTS) {
+  for (const k of NUTRIENTS.slice(0, 4)) {
     $(k + 'V').textContent = `${fmt(sum[k])} ${k === 'kcal' ? 'kcal' : 'g'}`;
     const pct = goal ? Math.round((sum[k] / goal[k]) * 100) : null;
     $(k + 'P').textContent = pct == null ? '' : `${pct}%`;
@@ -404,18 +404,27 @@ async function openScan() {
 async function lookup(code) {
   stopCamera();
   // A product added before is already on the phone, with any corrections made to it: no network needed.
-  if (foods[code]) { openForm(fromFood(code)); return; }
+  // shortcut: one saved before sugars and saturates were kept is looked up once more to get them; drop this when no such foods are left.
+  const known = foods[code];
+  if (known && (!known.per || known.per.sugar != null)) { openForm(fromFood(code)); return; }
   codeForm.code.value = code; // so "Look up number" retries the same product
   status($('scanStatus'), t('Looking up {0}…', code));
   let data;
   try {
     data = await (await fetch(FOOD_URL(code))).json();
   } catch {
+    if (known) { openForm(fromFood(code)); return; }
     status($('scanStatus'), t('Could not reach the food database. Check your connection and look it up again, or cancel and type the food in.'), true);
     return;
   }
   if (!dlg.open) return;
   const product = per100(data.product);
+  if (known) {
+    Object.assign(known.per, { sugar: product?.sugar ?? 0, satfat: product?.satfat ?? 0 });
+    save('foods', foods);
+    openForm(fromFood(code));
+    return;
+  }
   if (product) openForm({ ...product, code, fresh: true });
   // Not usable from the database: the values typed from the label are kept under this barcode for the next scan.
   else openForm({ name: data.product?.product_name || '', code, blank: true },
@@ -480,7 +489,7 @@ async function searchOnline() {
   $('onlineTitle').hidden = !products.length;
   $('onlineList').replaceChildren(...products.map((p) => {
     const li = el('li');
-    li.append(rowButton(p.name, '100 g', fmt(p.kcal), () => openForm(foods[p.code]?.per ? fromFood(p.code) : { ...p, fresh: true })));
+    li.append(rowButton(p.name, '100 g', fmt(p.kcal), () => openForm(foods[p.code]?.per ? { ...p, ...fromFood(p.code) } : { ...p, fresh: true })));
     return li;
   }));
 }
@@ -499,7 +508,7 @@ function openForm(src = null, message = '', index = null) {
     const per = (x) => (x / entry.grams) * 100;
     const known = foods[entry.key] ?? {};
     src = entry.grams
-      ? { name: entry.name, kcal: per(entry.kcal), protein: per(entry.protein), carbs: per(entry.carbs), fat: per(entry.fat),
+      ? { name: entry.name, ...Object.fromEntries(NUTRIENTS.map((k) => [k, per(entry[k] || 0)])),
           serving: known.serving, pack: known.pack, code: known.code, last: entry.grams, key: entry.key }
       : { fixed: entry, name: entry.name, key: entry.key };
   }
@@ -520,7 +529,7 @@ function openForm(src = null, message = '', index = null) {
   if (src) food.name.value = src.name;
   if (base) { food.grams.value = base.last || base.serving || 100; scale(); }
   const exact = entry ?? src?.fixed; // exactly as logged or saved, not recomputed
-  if (exact) for (const k of NUTRIENTS) food[k].value = exact[k];
+  if (exact) for (const k of NUTRIENTS) food[k].value = exact[k] ?? '';
   // Quick amounts the database knows: one serving, the pack, half of it.
   const amounts = base ? [[base.serving, t('Serving')], [base.pack, t('Whole pack')], [base.pack / 2, t('Half pack')], [100, '']] : [];
   $('portions').replaceChildren(...amounts.filter(([g], i) => g > 0 && g <= 5000 && amounts.findIndex(([h]) => h === g) === i).map(([g, label]) => {

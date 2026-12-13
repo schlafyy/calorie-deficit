@@ -19,8 +19,8 @@ assert.equal(f.deficit, f.maintenance - 1200);
 
 // Open Food Facts parsing
 const p = per100({ product_name: 'Nutella', brands: 'Ferrero,Nutella', serving_quantity: '15',
-  nutriments: { 'energy-kcal_100g': 539, proteins_100g: 6.3, carbohydrates_100g: 57.5, fat_100g: 30.9 } });
-assert.deepEqual(p, { code: '', name: 'Nutella, Ferrero', kcal: 539, protein: 6.3, carbs: 57.5, fat: 30.9, serving: 15, pack: 0 });
+  nutriments: { 'energy-kcal_100g': 539, proteins_100g: 6.3, carbohydrates_100g: 57.5, fat_100g: 30.9, sugars_100g: 56.3, 'saturated-fat_100g': 10.6 } });
+assert.deepEqual(p, { code: '', name: 'Nutella, Ferrero', kcal: 539, protein: 6.3, carbs: 57.5, fat: 30.9, sugar: 56.3, satfat: 10.6, serving: 15, pack: 0 });
 // the search API gives brands as a tagged list, and a code
 const s = per100({ code: '3017620422003', product_name: 'Nutella', brands: ['xx:nutella'], product_quantity: 400, nutriments: { 'energy-kcal_100g': 539 } });
 assert.equal(s.name, 'Nutella'); // brand already in the name is not repeated
@@ -29,7 +29,8 @@ assert.equal(per100({ nutriments: { energy_100g: 418.4 } }).kcal, 100); // kJ on
 assert.equal(per100({ product_name: 'x', nutriments: {} }), null);
 assert.equal(per100(undefined), null);
 
-assert.deepEqual(portion(p, 15), { kcal: 81, protein: 0.9, carbs: 8.6, fat: 4.6 });
+assert.deepEqual(portion(p, 15), { kcal: 81, protein: 0.9, carbs: 8.6, fat: 4.6, sugar: 8.4, satfat: 1.6 });
+assert.equal(portion({ kcal: 100 }, 50).sugar, 0); // a food saved before sugars were kept
 assert.deepEqual(totals([{ kcal: 100, protein: 5 }, { kcal: 50, protein: 2.5, carbs: 1, fat: 3 }]),
   { kcal: 150, protein: 7.5, carbs: 1, fat: 3 });
 assert.equal(dayKey(new Date(2026, 0, 5, 23, 59)), '2026-01-05');

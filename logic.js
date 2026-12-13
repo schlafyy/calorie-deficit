@@ -34,6 +34,8 @@ export function per100(product) {
     protein: +n.proteins_100g || 0,
     carbs: +n.carbohydrates_100g || 0,
     fat: +n.fat_100g || 0,
+    sugar: +n.sugars_100g || 0,
+    satfat: +n['saturated-fat_100g'] || 0,
     serving: +product.serving_quantity || 0, // grams, 0 when the database has none
     pack: +product.product_quantity || 0,
   };
@@ -41,8 +43,8 @@ export function per100(product) {
 
 export function portion(p, grams) {
   const f = grams / 100;
-  const r = (x) => Math.round(x * f * 10) / 10;
-  return { kcal: Math.round(p.kcal * f), protein: r(p.protein), carbs: r(p.carbs), fat: r(p.fat) };
+  const r = (x) => Math.round((x || 0) * f * 10) / 10; // foods saved before sugars and saturates were kept have none
+  return { kcal: Math.round(p.kcal * f), protein: r(p.protein), carbs: r(p.carbs), fat: r(p.fat), sugar: r(p.sugar), satfat: r(p.satfat) };
 }
 
 export function totals(entries) {

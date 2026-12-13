@@ -272,3 +272,4 @@ A full-screen sheet holding its own Panel, entering with a 24px rise and fade (2
 - **Weight chart**: one 2px ink line (the smoothed trend), soft 4px dots with a paper ring for weigh-ins, a dashed soft rule for the goal, 13px soft labels; the touched day turns its dot yellow. The weigh-in list under it is its table view.
 - **Hero figure fit**: the 76px numeral steps down in 2px until its row fits, so no number can cross the frame.
 - **Light button**: a Chip in the bottom-right corner of the camera picture, shown whenever the camera runs; Highlighter Yellow while the light is on, and its label names the next action ("Light on" / "Light off").
+- **"Of which" row**: a field row for a part of the nutrient above it (sugars under Carbs, saturates under Fat): name at 400 weight, indented 16px, as on a printed label.
