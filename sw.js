@@ -15,7 +15,8 @@ self.addEventListener('fetch', (ev) => {
   // Food lookups are not cached here: the app keeps the foods it has seen itself.
   if (ev.request.method !== 'GET' || !(url.origin === location.origin || url.hostname.endsWith('jsdelivr.net'))) return;
   ev.respondWith(
-    fetch(ev.request)
+    // no-cache: ask the server every time, or the phone keeps an old version for ten minutes after an update
+    fetch(ev.request, url.origin === location.origin ? { cache: 'no-cache' } : {})
       .then((res) => {
         if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((cache) => cache.put(ev.request, copy)); }
         return res;

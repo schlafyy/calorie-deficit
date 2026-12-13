@@ -379,9 +379,8 @@ async function openScan() {
   if (!dlg.open) { stopCamera(); return; } // cancelled while the permission prompt was up
   video.srcObject = stream;
   await video.play().catch(() => {});
-  // iPhones can switch the light on without reporting that they have one, so a back camera is enough to offer it.
-  const track = stream?.getVideoTracks()[0];
-  torchBtn.hidden = !(track?.getCapabilities?.().torch || track?.getSettings().facingMode === 'environment');
+  // Always offered while the camera runs: iPhones do not reliably say whether they have a light.
+  torchBtn.hidden = !stream;
   lit(false);
 
   let Detector = window.BarcodeDetector;
