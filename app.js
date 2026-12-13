@@ -342,6 +342,19 @@ function view(name) {
   if (!dlg.open) dlg.showModal();
 }
 
+const torchBtn = $('torchBtn');
+function lit(on) {
+  torchBtn.setAttribute('aria-pressed', on);
+  torchBtn.textContent = on ? t('Light off') : t('Light on');
+}
+torchBtn.onclick = async () => {
+  const on = torchBtn.getAttribute('aria-pressed') !== 'true';
+  try {
+    await stream.getVideoTracks()[0].applyConstraints({ advanced: [{ torch: on }] });
+    lit(on);
+  } catch { torchBtn.hidden = true; } // the phone refused: no button is better than a dead one
+};
+
 function stopCamera() {
   scanning = false;
   $('finder').hidden = true; // no picture, no viewfinder
@@ -366,6 +379,9 @@ async function openScan() {
   if (!dlg.open) { stopCamera(); return; } // cancelled while the permission prompt was up
   video.srcObject = stream;
   await video.play().catch(() => {});
+  // The phone reports its light only once the picture is running; phones without one never show the button.
+  torchBtn.hidden = !stream?.getVideoTracks()[0].getCapabilities?.().torch;
+  lit(false);
 
   let Detector = window.BarcodeDetector;
   if (!Detector) {

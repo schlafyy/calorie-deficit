@@ -85,6 +85,8 @@ export default {
   'Hold the barcode inside the frame.': 'Ține codul de bare în cadru.',
   'Type the number printed under the barcode.': 'Scrie numărul de sub codul de bare.',
   'Starting the camera…': 'Pornesc camera…',
+  'Light on': 'Aprinde lumina',
+  'Light off': 'Stinge lumina',
   'The camera is not available. Allow camera access for this page to scan.': 'Camera nu este disponibilă. Permite accesul la cameră pentru această pagină ca să scanezi.',
   'The scanner could not load. Check your connection.': 'Scanerul nu s-a putut încărca. Verifică conexiunea.',
   'Looking up {0}…': 'Caut {0}…',
