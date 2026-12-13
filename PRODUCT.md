@@ -26,11 +26,18 @@ Opened many times a day for a few seconds each. Packaged food is scanned by barc
 
 - Daily calorie target is calculated: sex, age, height, weight, activity level and a weekly loss goal give maintenance calories minus the deficit.
 - Barcode scan with the phone camera, product lookup, amount in grams.
+- Flashlight button in the scanner.
+- Foods added before are kept on the phone and searchable; a barcode the database cannot fill is remembered once its label values are typed.
+- Search Open Food Facts by name.
+- Meals (breakfast, lunch, dinner, snack), copy yesterday's meal, change or remove a logged food with undo.
 - Manual food entry (name, calories, optional macros).
 - Protein, carbs and fat per food and per day.
-- Weight log.
+- Weight log with a trend chart, a goal weight, and maintenance calories measured from logged intake and weight once there is enough data.
+- English and Romanian.
+- Backup to a file and restore from it.
+- Works offline after the first visit (except new product lookups).
 - All data stays on the device (localStorage). No server, no sign-in, no sync.
-- Not in the first version: history of past days, accounts, sharing between phones.
+- Not built: history of past days, accounts, sharing between phones.
 - It has to make sense to someone who is not the owner.
 
 ## Evidence on Hand

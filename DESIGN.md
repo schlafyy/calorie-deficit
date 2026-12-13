@@ -271,3 +271,4 @@ A full-screen sheet holding its own Panel, entering with a 24px rise and fade (2
 - **Undo bar**: an ink bar above the action buttons for seven seconds after a removal, paper text, one yellow button.
 - **Weight chart**: one 2px ink line (the smoothed trend), soft 4px dots with a paper ring for weigh-ins, a dashed soft rule for the goal, 13px soft labels; the touched day turns its dot yellow. The weigh-in list under it is its table view.
 - **Hero figure fit**: the 76px numeral steps down in 2px until its row fits, so no number can cross the frame.
+- **Light button**: a Chip in the bottom-right corner of the camera picture, shown whenever the camera runs; Highlighter Yellow while the light is on, and its label names the next action ("Light on" / "Light off").
