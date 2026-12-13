@@ -93,6 +93,7 @@ export default {
   'Could not reach the food database. Check your connection and look it up again, or cancel and type the food in.': 'Nu am ajuns la baza de date. Verifică conexiunea și caută din nou, sau renunță și scrie alimentul.',
   'This product is in the database without calories.': 'Produsul este în baza de date, dar fără calorii.',
   'No product found for {0}.': 'Niciun produs găsit pentru {0}.',
+  'Fill it in from the label once and this phone remembers the barcode.': 'Completează-l o dată de pe etichetă și telefonul ține minte codul de bare.',
   'Or type the number': 'Sau scrie numărul',
   'Look up number': 'Caută numărul',
   'Add food': 'Adaugă aliment',

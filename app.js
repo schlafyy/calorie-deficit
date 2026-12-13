@@ -330,7 +330,7 @@ $('importFile').onchange = async (ev) => {
 const dlg = $('add'), video = $('video'), foodForm = $('foodForm'), codeForm = $('codeForm'), findForm = $('findForm');
 const food = foodForm.elements; // foodForm.name would be the form's own name attribute
 // base: the food in the form as values per 100 g (null for a one-portion food); formKey: its key in `foods`
-let stream = null, scanning = false, base = null, formKey = null, editing = null; // editing: index of the logged food being changed
+let stream = null, scanning = false, base = null, formKey = null, scanned = '', editing = null; // editing: index of the logged food being changed
 
 function status(node, text, bad = false) {
   node.textContent = text ?? '';
@@ -404,7 +404,7 @@ async function openScan() {
 async function lookup(code) {
   stopCamera();
   // A product added before is already on the phone, with any corrections made to it: no network needed.
-  if (foods[code]?.per) { openForm(fromFood(code)); return; }
+  if (foods[code]) { openForm(fromFood(code)); return; }
   codeForm.code.value = code; // so "Look up number" retries the same product
   status($('scanStatus'), t('Looking up {0}…', code));
   let data;
@@ -417,7 +417,9 @@ async function lookup(code) {
   if (!dlg.open) return;
   const product = per100(data.product);
   if (product) openForm({ ...product, code, fresh: true });
-  else openForm(null, data.product ? t('This product is in the database without calories.') : t('No product found for {0}.', code));
+  // Not usable from the database: the values typed from the label are kept under this barcode for the next scan.
+  else openForm({ name: data.product?.product_name || '', code, blank: true },
+    (data.product ? t('This product is in the database without calories.') : t('No product found for {0}.', code)) + ' ' + t('Fill it in from the label once and this phone remembers the barcode.'));
 }
 
 codeForm.onsubmit = (ev) => { ev.preventDefault(); lookup(codeForm.code.value.trim()); };
@@ -501,13 +503,14 @@ function openForm(src = null, message = '', index = null) {
           serving: known.serving, pack: known.pack, code: known.code, last: entry.grams, key: entry.key }
       : { fixed: entry, name: entry.name, key: entry.key };
   }
-  base = src && !src.fixed ? src : null;
+  base = src && !src.fixed && !src.blank ? src : null;
+  scanned = src?.blank ? src.code : '';
   formKey = src?.key ?? null;
   $('formTitle').textContent = entry ? t('Change food') : t('Add food');
   $('formSubmit').textContent = entry ? t('Save changes') : t('Add to today');
   $('formSub').textContent = src?.fresh ? t('Values from Open Food Facts. Change the amount and they follow.')
     : base ? t('Change the amount and the values follow.')
-    : src ? t('Correct the values as needed.')
+    : src && !src.blank ? t('Correct the values as needed.')
     : t('Copy the values from the label or recipe. The amount is optional.');
   foodForm.reset();
   status($('formMsg'), message, true);
@@ -542,13 +545,13 @@ foodForm.onsubmit = (ev) => {
   ev.preventDefault();
   const name = food.name.value.trim(), grams = +food.grams.value || 0;
   const vals = Object.fromEntries(NUTRIENTS.map((k) => [k, +food[k].value]));
-  const key = formKey ?? foodKey(name, base?.code);
+  const key = formKey ?? foodKey(name, base?.code || scanned);
   const known = foods[key] ?? {};
   // Values the user changed by hand become this food's values from now on; untouched ones keep the stored per-100 g figures.
   const untouched = base && grams && NUTRIENTS.every((k) => portion(base, grams)[k] === vals[k]);
   const perOf = (v) => Object.fromEntries(NUTRIENTS.map((k) => [k, Math.round((v[k] / grams) * 1e4) / 100]));
   foods[key] = {
-    name, code: base?.code || known.code || '',
+    name, code: base?.code || known.code || scanned,
     per: !grams ? null : untouched ? known.per ?? Object.fromEntries(NUTRIENTS.map((k) => [k, base[k]])) : perOf(vals),
     fixed: grams ? null : vals,
     serving: base?.serving || known.serving || 0, pack: base?.pack || known.pack || 0,
