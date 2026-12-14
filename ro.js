@@ -10,6 +10,8 @@ export default {
   'Eaten': 'Mâncat',
   'Protein': 'Proteine',
   'Carbs': 'Carbohidrați',
+  'Your weight is at the bottom of the healthy range for your height, so there is no deficit: the budget is what keeps your weight steady.': 'Greutatea ta este la limita de jos a intervalului sănătos pentru înălțimea ta, așa că nu există deficit: bugetul este cel care îți menține greutatea.',
+  'For healthy adults. If you are pregnant, breastfeeding, under medical care or have had an eating disorder, ask your doctor before following a calorie budget.': 'Pentru adulți sănătoși. Dacă ești însărcinată, alăptezi, ești sub tratament medical sau ai avut o tulburare de alimentație, întreabă medicul înainte să urmezi un buget de calorii.',
   'of which sugars': 'din care zaharuri',
   'of which saturates': 'din care acizi grași saturați',
   'Fat': 'Grăsimi',

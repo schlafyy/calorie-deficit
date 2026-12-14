@@ -19,6 +19,14 @@ assert.equal(f.kcal, 1200);
 assert.equal(f.floored, true);
 assert.equal(f.deficit, f.maintenance - 1200);
 
+// The deficit is never more than 30% of maintenance: 1 kg a week would need 1100 of her 2059.
+const w = { sex: 'female', age: 53, heightCm: 168, weightKg: 96, activity: 'sedentary', lossPerWeekKg: 1 };
+assert.deepEqual([target(w).kcal, target(w).floored], [1441, true]);
+// At the bottom of the healthy range (BMI 18.5 is 52.2 kg at 168 cm) there is no deficit at all.
+const lean = target({ ...w, weightKg: 52 });
+assert.deepEqual([lean.kcal, lean.deficit, lean.lean, lean.floored], [lean.maintenance, 0, true, false]);
+assert.equal(target({ ...w, weightKg: 53 }).lean, false);
+
 // Open Food Facts parsing
 const p = per100({ product_name: 'Nutella', brands: 'Ferrero,Nutella', serving_quantity: '15',
   nutriments: { 'energy-kcal_100g': 539, proteins_100g: 6.3, carbohydrates_100g: 57.5, fat_100g: 30.9, sugars_100g: 56.3, 'saturated-fat_100g': 10.6 } });

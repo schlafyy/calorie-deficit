@@ -1,4 +1,4 @@
-import { target, per100, portion, totals, dayKey, dayNum, dayOf, mealAt, trend, smooth, measuredMaintenance } from './logic.js';
+import { target, healthyMinKg, per100, portion, totals, dayKey, dayNum, dayOf, mealAt, trend, smooth, measuredMaintenance } from './logic.js';
 import RO from './ro.js';
 
 // Only loaded where the browser has no BarcodeDetector of its own (iPhone Safari, desktop).
@@ -260,12 +260,20 @@ const NUMERIC = ['age', 'heightCm', 'weightKg', 'lossPerWeekKg', 'goalKg'];
 // Option labels in the phone's number format, like every other number.
 for (const o of targetForm.lossPerWeekKg.options) o.textContent = `${(+o.value).toLocaleString()} kg`;
 
+// A goal weight below the healthy range for the height is refused.
+function setGoalMin() {
+  const h = +targetForm.heightCm.value;
+  if (h >= 120) targetForm.goalKg.min = Math.ceil(healthyMinKg(h));
+}
+
 function fillTargetForm() {
   if (!profile) return;
   for (const [k, v] of Object.entries(profile)) if (targetForm[k]) targetForm[k].value = v || '';
+  setGoalMin();
 }
 
 targetForm.oninput = () => {
+  setGoalMin();
   if (!targetForm.checkValidity()) { renderTarget(); return; }
   profile = Object.fromEntries(new FormData(targetForm));
   for (const k of NUMERIC) profile[k] = +profile[k];
@@ -292,7 +300,9 @@ function renderTarget() {
   $('tMaint').textContent = `${fmt(goal.maintenance)} kcal`;
   $('tDeficit').textContent = `${fmt(goal.deficit)} kcal`;
   for (const k of ['Protein', 'Carbs', 'Fat']) $('t' + k).textContent = `${goal[k.toLowerCase()]} g`;
-  $('targetNote').textContent = goal.floored
+  $('targetNote').textContent = goal.lean
+    ? t('Your weight is at the bottom of the healthy range for your height, so there is no deficit: the budget is what keeps your weight steady.')
+    : goal.floored
     ? t('That pace would put you under {0} kcal a day, which is too little to eat safely, so the budget stops there. Expect to lose a little slower.', fmt(goal.kcal))
     : measured
       ? t('Maintenance is measured from what you ate on {0} days and how your weight moved. The formula alone says {1} kcal.', measured.days, fmt(goal.formula))

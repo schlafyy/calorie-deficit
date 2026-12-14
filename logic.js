@@ -4,6 +4,10 @@
 export const ACTIVITY = { sedentary: 1.3, light: 1.375, moderate: 1.55, active: 1.725 };
 const KCAL_PER_KG_FAT = 7700;
 const FLOOR = { male: 1500, female: 1200 }; // never suggest eating below this
+// 2013 AHA/ACC/TOS obesity guideline: a deficit of 500 to 750 kcal a day, or 30% of what the body burns.
+const MAX_DEFICIT = 0.3;
+// Lowest healthy weight for a height (BMI 18.5): no deficit at or below it, and no goal below it.
+export const healthyMinKg = (heightCm) => 18.5 * (heightCm / 100) ** 2;
 
 // Mifflin-St Jeor maintenance, minus the deficit a weekly loss in kg needs.
 // `measured` (from measuredMaintenance) replaces the formula, held within 20% of it:
@@ -12,12 +16,13 @@ export function target({ sex, age, heightCm, weightKg, activity, lossPerWeekKg }
   const bmr = 10 * weightKg + 6.25 * heightCm - 5 * age + (sex === 'male' ? 5 : -161);
   const formula = Math.round(bmr * ACTIVITY[activity]);
   const maintenance = measured == null ? formula : Math.round(Math.min(formula * 1.2, Math.max(formula * 0.8, measured)));
-  const wanted = Math.round(maintenance - (lossPerWeekKg * KCAL_PER_KG_FAT) / 7);
-  const kcal = Math.max(wanted, FLOOR[sex]);
+  const lean = weightKg <= healthyMinKg(heightCm);
+  const wanted = lean ? maintenance : Math.round(maintenance - (lossPerWeekKg * KCAL_PER_KG_FAT) / 7);
+  const kcal = lean ? maintenance : Math.max(wanted, FLOOR[sex], Math.round(maintenance * (1 - MAX_DEFICIT)));
   const protein = Math.round(1.8 * weightKg);
   const fat = Math.round((kcal * 0.25) / 9);
   const carbs = Math.max(0, Math.round((kcal - protein * 4 - fat * 9) / 4));
-  return { maintenance, formula, kcal, deficit: maintenance - kcal, floored: kcal > wanted, protein, carbs, fat };
+  return { maintenance, formula, kcal, deficit: maintenance - kcal, floored: kcal > wanted, lean, protein, carbs, fat };
 }
 
 // Open Food Facts product -> values per 100 g, or null when it has no energy value.
