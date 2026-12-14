@@ -25,13 +25,14 @@ Opened many times a day for a few seconds each. Packaged food is scanned by barc
 ## Capabilities and Constraints
 
 - Daily calorie target is calculated: sex, age, height, weight, activity level and a weekly loss goal give maintenance calories minus the deficit.
+- The target is held inside health limits: a minimum intake, a deficit of at most 30% of maintenance, no deficit at or below a healthy weight, no goal weight below it, adults only. README.md lists the numbers and their sources.
 - Barcode scan with the phone camera, product lookup, amount in grams.
 - Flashlight button in the scanner.
 - Foods added before are kept on the phone and searchable; a barcode the database cannot fill is remembered once its label values are typed.
 - Search Open Food Facts by name.
 - Meals (breakfast, lunch, dinner, snack), copy yesterday's meal, change or remove a logged food with undo.
 - Manual food entry (name, calories, optional macros).
-- Protein, carbs and fat per food and per day.
+- Protein, carbs and fat per food and per day, plus sugars and saturated fat ("of which" lines, as on an EU label). Saturated fat has a daily limit; sugars are shown without one.
 - Weight log with a trend chart, a goal weight, and maintenance calories measured from logged intake and weight once there is enough data.
 - English and Romanian.
 - Backup to a file and restore from it.
@@ -50,3 +51,4 @@ Nutrition data comes from Open Food Facts (open database, coverage varies by cou
 - Logging must be faster than deciding not to bother.
 - A missing or wrong database entry never blocks logging: the user can always type it.
 - Nothing leaves the phone.
+- Every number is for healthy weight loss (owner, 2026-12-14): when a calculation could go either way, it takes the more cautious figure.
