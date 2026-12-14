@@ -49,10 +49,10 @@ node test.mjs                # prints "ok"
 
 ## How the numbers are calculated
 
-- Maintenance: Mifflin-St Jeor resting energy times an activity factor.
+- Maintenance: Mifflin-St Jeor resting energy times an activity factor (1.4 mostly sitting, 1.5 some walking, 1.6 exercise 3 to 5 days, 1.75 hard exercise daily).
 - Deficit: weekly loss in kg × 7700 kcal ÷ 7 days.
-- Floor: never below 1500 kcal a day for men or 1200 for women.
-- Protein 1.8 g per kg of body weight, fat 25% of calories, carbs the rest.
-- Measured maintenance: average intake minus weight change × 7700, kept within 20% of the formula.
+- Limits: never below 1500 kcal a day for men or 1200 for women; the deficit is at most 30% of maintenance; no deficit at or below BMI 18.5, and no goal weight below it.
+- Protein 1.4 g per kg of body weight (counted up to the weight at BMI 25), fat 25% of calories, carbs the rest.
+- Measured maintenance: average intake minus weight change × 7700, kept between 10% under and 20% over the formula.
 
 These are general estimates, not medical advice.

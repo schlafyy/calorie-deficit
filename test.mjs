@@ -4,13 +4,15 @@ import { target, per100, portion, totals, dayKey, dayNum, dayOf, mealAt, trend, 
 
 // 30-year-old man, 180 cm, 80 kg: BMR 10*80 + 6.25*180 - 150 + 5 = 1780
 const t = target({ sex: 'male', age: 30, heightCm: 180, weightKg: 80, activity: 'sedentary', lossPerWeekKg: 0.5 });
-assert.equal(t.maintenance, 2314); // 1780 * 1.3
-assert.equal(t.kcal, 1764); // 2314 - 550
+assert.equal(t.maintenance, 2492); // 1780 * 1.4
+assert.equal(t.kcal, 1942); // 2492 - 550
 // 53-year-old woman, 168 cm, 96 kg, mostly sitting: the case that showed 1351 at a factor of 1.2
-assert.equal(target({ sex: 'female', age: 53, heightCm: 168, weightKg: 96, activity: 'sedentary', lossPerWeekKg: 0.5 }).kcal, 1509);
+const her = target({ sex: 'female', age: 53, heightCm: 168, weightKg: 96, activity: 'sedentary', lossPerWeekKg: 0.5 });
+assert.equal(her.kcal, 1668);
+assert.equal(her.protein, 99); // 1.4 g per kg of 70.6 kg, her weight at BMI 25, not of 96
 assert.equal(t.deficit, 550);
 assert.equal(t.floored, false);
-assert.equal(t.protein, 144);
+assert.equal(t.protein, 112); // 1.4 * 80, under BMI 25 so his own weight counts
 assert.ok(Math.abs(t.protein * 4 + t.carbs * 4 + t.fat * 9 - t.kcal) < 10, 'macros add up to the target');
 
 // A small woman asking for 1 kg/week is held at the floor, not sent to 700 kcal.
@@ -19,9 +21,9 @@ assert.equal(f.kcal, 1200);
 assert.equal(f.floored, true);
 assert.equal(f.deficit, f.maintenance - 1200);
 
-// The deficit is never more than 30% of maintenance: 1 kg a week would need 1100 of her 2059.
+// The deficit is never more than 30% of maintenance: 1 kg a week would need 1100 of her 2218.
 const w = { sex: 'female', age: 53, heightCm: 168, weightKg: 96, activity: 'sedentary', lossPerWeekKg: 1 };
-assert.deepEqual([target(w).kcal, target(w).floored], [1441, true]);
+assert.deepEqual([target(w).kcal, target(w).floored], [1553, true]);
 // At the bottom of the healthy range (BMI 18.5 is 52.2 kg at 168 cm) there is no deficit at all.
 const lean = target({ ...w, weightKg: 52 });
 assert.deepEqual([lean.kcal, lean.deficit, lean.lean, lean.floored], [lean.maintenance, 0, true, false]);
@@ -63,12 +65,13 @@ assert.deepEqual(measuredMaintenance(eaten, ws, '2026-03-22'), { kcal: 2770, day
 assert.equal(measuredMaintenance({ ...eaten, '2026-03-22': [{ kcal: 9000 }] }, ws, '2026-03-22').kcal, 2770); // today is ignored
 assert.equal(measuredMaintenance(Object.fromEntries(Object.entries(eaten).slice(0, 9)), ws, '2026-03-22'), null); // too few days
 assert.equal(measuredMaintenance(eaten, ws.slice(0, 5), '2026-03-22'), null); // weigh-ins too close together
-// the measured value replaces the formula but cannot stray more than 20% from it
+// the measured value replaces the formula but cannot go more than 10% under it
 const man = { sex: 'male', age: 30, heightCm: 180, weightKg: 80, activity: 'sedentary', lossPerWeekKg: 0.5 };
 assert.equal(target(man, 2300).maintenance, 2300);
 assert.equal(target(man, 2300).kcal, 1750);
-assert.equal(target(man, 900).maintenance, Math.round(2314 * 0.8));
-assert.equal(target(man, 2300).formula, 2314);
+assert.equal(target(man, 900).maintenance, Math.round(2492 * 0.9));
+assert.equal(target(man, 9000).maintenance, Math.round(2492 * 1.2));
+assert.equal(target(man, 2300).formula, 2492);
 
 // Every text the app can show has a Romanian version.
 import RO from './ro.js';

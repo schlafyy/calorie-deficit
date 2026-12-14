@@ -1,25 +1,29 @@
 // Pure calculations, shared by app.js and test.mjs.
 
-// Sitting is 1.3, not the usual 1.2: FAO/WHO/UNU put a sedentary life at 1.40 and up, and 1.2 gave budgets too low to keep to.
-export const ACTIVITY = { sedentary: 1.3, light: 1.375, moderate: 1.55, active: 1.725 };
+// Measured activity levels, not the classic 1.2 to 1.725 ladder, which sits below what people really burn:
+// FAO/WHO/UNU 2001 and the NIH Body Weight Planner put sedentary at 1.4 to 1.5, UK SACN 2011 measured a median of 1.63.
+// Each step is the low end of its band, because people overstate their activity.
+export const ACTIVITY = { sedentary: 1.4, light: 1.5, moderate: 1.6, active: 1.75 };
 const KCAL_PER_KG_FAT = 7700;
 const FLOOR = { male: 1500, female: 1200 }; // never suggest eating below this
-// 2013 AHA/ACC/TOS obesity guideline: a deficit of 500 to 750 kcal a day, or 30% of what the body burns.
+// Our own cautious cap, so a small person is not given a big person's deficit. The 2013 AHA/ACC/TOS obesity
+// guideline recommends a 500 or 750 kcal deficit; 30% appears there only as one of the methods trials used.
 const MAX_DEFICIT = 0.3;
 // Lowest healthy weight for a height (BMI 18.5): no deficit at or below it, and no goal below it.
 export const healthyMinKg = (heightCm) => 18.5 * (heightCm / 100) ** 2;
 
 // Mifflin-St Jeor maintenance, minus the deficit a weekly loss in kg needs.
-// `measured` (from measuredMaintenance) replaces the formula, held within 20% of it:
-// a few unlogged meals must not be able to drag the budget far.
+// `measured` (from measuredMaintenance) replaces the formula, held between 10% under and 20% over it:
+// people log less than they eat (12 to 20% even when trying), so a low reading is the one to distrust.
 export function target({ sex, age, heightCm, weightKg, activity, lossPerWeekKg }, measured = null) {
   const bmr = 10 * weightKg + 6.25 * heightCm - 5 * age + (sex === 'male' ? 5 : -161);
   const formula = Math.round(bmr * ACTIVITY[activity]);
-  const maintenance = measured == null ? formula : Math.round(Math.min(formula * 1.2, Math.max(formula * 0.8, measured)));
+  const maintenance = measured == null ? formula : Math.round(Math.min(formula * 1.2, Math.max(formula * 0.9, measured)));
   const lean = weightKg <= healthyMinKg(heightCm);
   const wanted = lean ? maintenance : Math.round(maintenance - (lossPerWeekKg * KCAL_PER_KG_FAT) / 7);
   const kcal = lean ? maintenance : Math.max(wanted, FLOOR[sex], Math.round(maintenance * (1 - MAX_DEFICIT)));
-  const protein = Math.round(1.8 * weightKg);
+  // 1.2 to 1.6 g per kg is the range for losing weight; counted on weight up to BMI 25, so extra fat does not raise it.
+  const protein = Math.round(1.4 * Math.min(weightKg, 25 * (heightCm / 100) ** 2));
   const fat = Math.round((kcal * 0.25) / 9);
   const carbs = Math.max(0, Math.round((kcal - protein * 4 - fat * 9) / 4));
   return { maintenance, formula, kcal, deficit: maintenance - kcal, floored: kcal > wanted, lean, protein, carbs, fat };
