@@ -26,7 +26,8 @@ export function target({ sex, age, heightCm, weightKg, activity, lossPerWeekKg }
   const protein = Math.round(1.4 * Math.min(weightKg, 25 * (heightCm / 100) ** 2));
   const fat = Math.round((kcal * 0.25) / 9);
   const carbs = Math.max(0, Math.round((kcal - protein * 4 - fat * 9) / 4));
-  return { maintenance, formula, kcal, deficit: maintenance - kcal, floored: kcal > wanted, lean, protein, carbs, fat };
+  const satfat = Math.round((kcal * 0.1) / 9); // a limit, not a target: WHO 2023, at most 10% of energy from saturated fat
+  return { maintenance, formula, kcal, deficit: maintenance - kcal, floored: kcal > wanted, lean, protein, carbs, fat, satfat };
 }
 
 // Open Food Facts product -> values per 100 g, or null when it has no energy value.
@@ -58,7 +59,7 @@ export function portion(p, grams) {
 }
 
 export function totals(entries) {
-  const t = { kcal: 0, protein: 0, carbs: 0, fat: 0 };
+  const t = { kcal: 0, protein: 0, carbs: 0, fat: 0, sugar: 0, satfat: 0 };
   for (const e of entries) for (const k in t) t[k] += e[k] || 0;
   return t;
 }

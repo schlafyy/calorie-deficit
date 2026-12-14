@@ -9,6 +9,7 @@ assert.equal(t.kcal, 1942); // 2492 - 550
 // 53-year-old woman, 168 cm, 96 kg, mostly sitting: the case that showed 1351 at a factor of 1.2
 const her = target({ sex: 'female', age: 53, heightCm: 168, weightKg: 96, activity: 'sedentary', lossPerWeekKg: 0.5 });
 assert.equal(her.kcal, 1668);
+assert.equal(her.satfat, 19); // 10% of 1668 kcal at 9 kcal a gram
 assert.equal(her.protein, 99); // 1.4 g per kg of 70.6 kg, her weight at BMI 25, not of 96
 assert.equal(t.deficit, 550);
 assert.equal(t.floored, false);
@@ -44,7 +45,8 @@ assert.equal(per100(undefined), null);
 assert.deepEqual(portion(p, 15), { kcal: 81, protein: 0.9, carbs: 8.6, fat: 4.6, sugar: 8.4, satfat: 1.6 });
 assert.equal(portion({ kcal: 100 }, 50).sugar, 0); // a food saved before sugars were kept
 assert.deepEqual(totals([{ kcal: 100, protein: 5 }, { kcal: 50, protein: 2.5, carbs: 1, fat: 3 }]),
-  { kcal: 150, protein: 7.5, carbs: 1, fat: 3 });
+  { kcal: 150, protein: 7.5, carbs: 1, fat: 3, sugar: 0, satfat: 0 });
+assert.deepEqual(totals([{ kcal: 1, sugar: 8.4, satfat: 1.6 }, { kcal: 1, sugar: 1, satfat: 1 }]), { kcal: 2, protein: 0, carbs: 0, fat: 0, sugar: 9.4, satfat: 2.6 });
 assert.equal(dayKey(new Date(2026, 0, 5, 23, 59)), '2026-01-05');
 assert.equal(dayOf(dayNum('2026-02-28') + 1), '2026-03-01');
 assert.deepEqual([8, 12, 19, 23].map(mealAt), ['breakfast', 'lunch', 'dinner', 'snack']);

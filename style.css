@@ -98,7 +98,9 @@ li .rm:active { background: var(--mark); }
 .field { min-height: 52px; cursor: pointer; }
 .field span { white-space: nowrap; color: var(--soft); }
 /* "of which" lines sit under their nutrient, indented and light, as on a printed label. */
-.field.of b { font-weight: 400; padding-left: 16px; }
+.row.of > :first-child { padding-left: 16px; }
+.row.of b[data-t] { font-weight: 400; }
+.row.of > b:last-child { white-space: nowrap; }
 input, select {
   font: inherit; font-weight: 800; color: var(--ink);
   height: 40px; padding: 0 8px;

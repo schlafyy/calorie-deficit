@@ -6,7 +6,7 @@ const DETECTOR_URL = 'https://cdn.jsdelivr.net/npm/barcode-detector@3.2.6/ponyfi
 const FIELDS = 'code,product_name,brands,nutriments,serving_quantity,product_quantity';
 const FOOD_URL = (code) => `https://world.openfoodfacts.org/api/v2/product/${code}.json?fields=${FIELDS}`;
 const SEARCH_URL = (q) => `https://search.openfoodfacts.org/search?q=${encodeURIComponent(q)}&page_size=15&fields=${FIELDS}`;
-const NUTRIENTS = ['kcal', 'protein', 'carbs', 'fat', 'sugar', 'satfat']; // the first four have a daily target
+const NUTRIENTS = ['kcal', 'protein', 'carbs', 'fat', 'sugar', 'satfat'];
 const MEALS = ['breakfast', 'lunch', 'dinner', 'snack'];
 
 const $ = (id) => document.getElementById(id);
@@ -111,9 +111,10 @@ function renderToday() {
   fit($('leftRow')); // sized for the final number, before it counts there
   if (left != null) countTo($('left'), left);
 
-  for (const k of NUTRIENTS.slice(0, 4)) {
+  for (const k of NUTRIENTS) {
     $(k + 'V').textContent = `${fmt(sum[k])} ${k === 'kcal' ? 'kcal' : 'g'}`;
-    const pct = goal ? Math.round((sum[k] / goal[k]) * 100) : null;
+    // Sugars get no percent: labels give total sugars, the health limits are for added sugars only.
+    const pct = goal?.[k] ? Math.round((sum[k] / goal[k]) * 100) : null;
     $(k + 'P').textContent = pct == null ? '' : `${pct}%`;
     // Going over on protein is fine; going over on calories is the thing to flag.
     $(k + 'P').parentElement.classList.toggle('over-row', k === 'kcal' && pct > 100);
@@ -300,6 +301,7 @@ function renderTarget() {
   $('tMaint').textContent = `${fmt(goal.maintenance)} kcal`;
   $('tDeficit').textContent = `${fmt(goal.deficit)} kcal`;
   for (const k of ['Protein', 'Carbs', 'Fat']) $('t' + k).textContent = `${goal[k.toLowerCase()]} g`;
+  $('tSatfat').textContent = t('at most {0} g', goal.satfat);
   $('targetNote').textContent = goal.lean
     ? t('Your weight is at the bottom of the healthy range for your height, so there is no deficit: the budget is what keeps your weight steady.')
     : goal.floored

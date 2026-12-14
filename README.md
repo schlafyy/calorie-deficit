@@ -53,6 +53,7 @@ node test.mjs                # prints "ok"
 - Deficit: weekly loss in kg × 7700 kcal ÷ 7 days.
 - Limits: never below 1500 kcal a day for men or 1200 for women; the deficit is at most 30% of maintenance; no deficit at or below BMI 18.5, and no goal weight below it.
 - Protein 1.4 g per kg of body weight (counted up to the weight at BMI 25), fat 25% of calories, carbs the rest.
+- Saturated fat: a limit of 10% of calories (WHO). Sugars are totalled without a limit, since labels give total sugars and the health limits are for added sugars.
 - Measured maintenance: average intake minus weight change × 7700, kept between 10% under and 20% over the formula.
 
 These are general estimates, not medical advice.
