@@ -4,8 +4,10 @@ import { target, per100, portion, totals, dayKey, dayNum, dayOf, mealAt, trend, 
 
 // 30-year-old man, 180 cm, 80 kg: BMR 10*80 + 6.25*180 - 150 + 5 = 1780
 const t = target({ sex: 'male', age: 30, heightCm: 180, weightKg: 80, activity: 'sedentary', lossPerWeekKg: 0.5 });
-assert.equal(t.maintenance, 2136);
-assert.equal(t.kcal, 1586); // 2136 - 550
+assert.equal(t.maintenance, 2314); // 1780 * 1.3
+assert.equal(t.kcal, 1764); // 2314 - 550
+// 53-year-old woman, 168 cm, 96 kg, mostly sitting: the case that showed 1351 at a factor of 1.2
+assert.equal(target({ sex: 'female', age: 53, heightCm: 168, weightKg: 96, activity: 'sedentary', lossPerWeekKg: 0.5 }).kcal, 1509);
 assert.equal(t.deficit, 550);
 assert.equal(t.floored, false);
 assert.equal(t.protein, 144);
@@ -57,8 +59,8 @@ assert.equal(measuredMaintenance(eaten, ws.slice(0, 5), '2026-03-22'), null); //
 const man = { sex: 'male', age: 30, heightCm: 180, weightKg: 80, activity: 'sedentary', lossPerWeekKg: 0.5 };
 assert.equal(target(man, 2300).maintenance, 2300);
 assert.equal(target(man, 2300).kcal, 1750);
-assert.equal(target(man, 900).maintenance, Math.round(2136 * 0.8));
-assert.equal(target(man, 2300).formula, 2136);
+assert.equal(target(man, 900).maintenance, Math.round(2314 * 0.8));
+assert.equal(target(man, 2300).formula, 2314);
 
 // Every text the app can show has a Romanian version.
 import RO from './ro.js';

@@ -1,6 +1,7 @@
 // Pure calculations, shared by app.js and test.mjs.
 
-export const ACTIVITY = { sedentary: 1.2, light: 1.375, moderate: 1.55, active: 1.725 };
+// Sitting is 1.3, not the usual 1.2: FAO/WHO/UNU put a sedentary life at 1.40 and up, and 1.2 gave budgets too low to keep to.
+export const ACTIVITY = { sedentary: 1.3, light: 1.375, moderate: 1.55, active: 1.725 };
 const KCAL_PER_KG_FAT = 7700;
 const FLOOR = { male: 1500, female: 1200 }; // never suggest eating below this
 
